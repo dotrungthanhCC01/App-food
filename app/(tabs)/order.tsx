@@ -1,12 +1,9 @@
 import React from "react";
 import { Text, View } from "react-native";
+import OrderScreen from '@/src/screens/OrderScreen/index'
 
-const Order = () => {
-  return (
-    <View>
-      <Text>Dat hang</Text>
-    </View>
-  );
+const order = () => {
+  return <OrderScreen />;
 };
 
-export default Order;
+export default order;
