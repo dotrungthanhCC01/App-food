@@ -1,12 +1,35 @@
-import React from "react";
-import { Text, View } from "react-native";
+// app/index.tsx
 
-const Account = () => {
+import { useState } from "react";
+import AccountScreen from "../../src/screens/account/index";
+import AddressScreen from "../../src/screens/address/index";
+import LoginScreen from "../../src/screens/login/index";
+import RegisterScreen from "../../src/screens/register/index";
+
+export default function Account() {
+  const [screen, setScreen] = useState("account");
+
+  // Màn hình Login
+  if (screen === "login") {
+    return <LoginScreen goBack={() => setScreen("account")} goRegister={() => setScreen("register")} />;
+  }
+
+  // Màn hình Register
+  if (screen === "register") {
+    return <RegisterScreen goBack={() => setScreen("account")} goLogin={() => setScreen("login")} />;
+  }
+
+  // Màn hình Address
+  if (screen === "address") {
+    return <AddressScreen goBack={() => setScreen("account")} />;
+  }
+
+  // Màn hình Account (mặc định)
   return (
-    <View>
-      <Text>Tai khoan</Text>
-    </View>
+    <AccountScreen
+      goLogin={() => setScreen("login")}
+      goRegister={() => setScreen("register")}
+      goAddress={() => setScreen("address")}
+    />
   );
-};
-
-export default Account;
+}

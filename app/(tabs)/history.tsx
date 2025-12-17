@@ -1,11 +1,10 @@
+import HistoryScreen from "@/src/screens/HistoryScreen";
 import React from "react";
 import { Text, View } from "react-native";
 
 const History = () => {
   return (
-    <View>
-      <Text>Lich su</Text>
-    </View>
+    <HistoryScreen />
   );
 };
 

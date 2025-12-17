@@ -1,6 +1,10 @@
+import { useRouter } from "expo-router";
 import { Plus, ShoppingCart, Tags } from "lucide-react-native";
 import React, { useEffect, useRef, useState } from "react";
-import { Dimensions, Image, Linking, Pressable, ScrollView, Text, View } from "react-native";
+import { Dimensions, Image, Linking, Pressable, ScrollView, Text, TouchableOpacity, View } from "react-native";
+import { useCart } from "../../contexts/CartContext";
+import { formatPrice } from "../../utils/formatHelper";
+import { addToCart, getHomeProducts } from "./hook";
 
 const { width: screenWidth } = Dimensions.get("window");
 
@@ -9,58 +13,6 @@ const banners = [
   { id: 2, title: "Cửa hàng", image: require("../../../assets/images/banner7.png") },
   { id: 3, title: "Đặt hàng", image: require("../../../assets/images/banner4.png") },
   { id: 4, title: "Khuyến mãi", image: require("../../../assets/images/banner6.png") },
-];
-
-const items = [
-  {
-    id: 1,
-    title: "Combo Black Deal",
-    image: require("../../../assets/images/item1.webp"),
-    price: "89.000đ",
-    lastPrice: "129.000đ",
-  },
-  {
-    id: 2,
-    title: "Butter Bear ",
-    image: require("../../../assets/images/item2.webp"),
-    price: "119.000đ",
-    lastPrice: "149.000đ",
-  },
-  {
-    id: 3,
-    title: "Combo Merry",
-    image: require("../../../assets/images/item3.webp"),
-    price: "99.000đ",
-    lastPrice: "139.000đ",
-  },
-  {
-    id: 4,
-    title: "[MT] Challenge Cup",
-    image: require("../../../assets/images/item4.webp"),
-    price: "80.000đ",
-    lastPrice: "120.000đ",
-  },
-  {
-    id: 5,
-    title: "Sweet Zone",
-    image: require("../../../assets/images/item5.webp"),
-    price: "129.000đ",
-    lastPrice: "159.000đ",
-  },
-  {
-    id: 6,
-    title: "Tomorrow Land",
-    image: require("../../../assets/images/item6.webp"),
-    price: "99.000đ",
-    lastPrice: "129.000đ",
-  },
-  {
-    id: 7,
-    title: "Miiu Happy Day",
-    image: require("../../../assets/images/item7.webp"),
-    price: "53.000đ",
-    lastPrice: "89.000đ",
-  },
 ];
 
 const images = [
@@ -98,8 +50,52 @@ const news = [
 ];
 
 const HomeScreen = () => {
+  const router = useRouter();
   const scrollRef = useRef<ScrollView>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [products, setProducts] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const { cartCount, setCartCount } = useCart();
+
+  const handleCartPress = () => {
+    router.push("/cart");
+  };
+
+  const handleAddToCart = async (productId: number) => {
+    const success = await addToCart(productId, 1);
+    if (success) {
+      setCartCount((prev) => prev + 1);
+    }
+  };
+  const handlePressBanner = (id: number) => {
+    if (id === 1) {
+      // Best Seller
+      router.push({
+        pathname: "/(tabs)/order",
+        params: {
+          categoryId: "4",
+          title: "Best Seller",
+        },
+      });
+    }
+    if (id === 2) {
+      router.push(`/about/AboutScreen`);
+    }
+    if (id === 3) {
+      router.push(`/(tabs)/order`);
+    }
+
+    if (id === 4) {
+      router.push({
+        pathname: "/(tabs)/order",
+        params: {
+          categoryId: "5",
+          title: "Khuyến mãi",
+        },
+      });
+    }
+  };
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -118,14 +114,38 @@ const HomeScreen = () => {
     return () => clearInterval(timer);
   }, [currentIndex]);
 
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        const data = await getHomeProducts();
+        console.log("Products data:", data);
+        setProducts(data);
+      } catch (error) {
+        console.log("Không load được sản phẩm");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProducts();
+  }, []);
+
   return (
     <>
-      {/* Header cải tiến */}
+      {/* Header */}
       <View className="flex flex-row px-6 py-4 bg-red-500 shadow-lg rounded-b-3xl shadow-red-500/40">
         <View className="flex flex-row items-center justify-between w-full mt-8">
           <Text className="text-3xl font-bold tracking-wide text-white">MIIU GARDEN</Text>
           <View className="relative">
-            <ShoppingCart size={28} color={"#fff"} />
+            <TouchableOpacity onPress={handleCartPress}>
+              <ShoppingCart size={28} color="#fff" />
+            </TouchableOpacity>
+
+            {cartCount > 0 && (
+              <View className="absolute items-center justify-center w-5 h-5 bg-white rounded-full -top-2 -right-2">
+                <Text className="text-xs font-bold text-red-500">{cartCount}</Text>
+              </View>
+            )}
           </View>
         </View>
       </View>
@@ -181,7 +201,13 @@ const HomeScreen = () => {
 
         <View className="flex flex-row flex-wrap justify-between mb-6">
           {banners.map((item) => (
-            <Pressable key={item.id} className="w-[48%] mb-4 active:scale-95 transition-all">
+            <Pressable
+              onPress={() => {
+                handlePressBanner(item.id);
+              }}
+              key={item.id}
+              className="w-[48%] mb-4 active:scale-95 transition-all"
+            >
               <View className="flex flex-col items-center justify-center py-6 overflow-hidden  border-red-300 border-2 shadow-lg bg-[#ffebe0] rounded-3xl shadow-red-200/50">
                 <Image source={item.image} className="w-[100px] h-[110px]" resizeMode="contain" />
                 <Text className="px-2 mt-3 text-xl font-bold text-center text-red-500">{item.title}</Text>
@@ -207,8 +233,11 @@ const HomeScreen = () => {
             className="mb-6"
             contentContainerStyle={{ paddingHorizontal: 4 }}
           >
-            {items.map((item) => (
+            {products.map((item) => (
               <Pressable
+                onPress={() => {
+                  router.push(`/items/${item.id}`);
+                }}
                 key={item.id}
                 className="mx-2 transition-all bg-white shadow-xl rounded-3xl shadow-gray-300/50 active:scale-95"
                 style={{
@@ -219,24 +248,27 @@ const HomeScreen = () => {
                   elevation: 8,
                 }}
               >
-                <Image source={item.image} className="w-full h-40 rounded-t-3xl" resizeMode="cover" />
+                <Image source={item.anh_url} className="w-full h-40 rounded-t-3xl" resizeMode="cover" />
                 <View className="p-4">
                   <Text
                     className="font-bold text-gray-800 text-[15px] mb-3"
                     numberOfLines={2}
                     style={{ lineHeight: 20 }}
                   >
-                    {item.title}
+                    {item.ten}
                   </Text>
                   <View className="flex flex-row items-center justify-between">
                     <View className="flex-1">
-                      <Text className="text-lg font-bold text-red-500">{item.price}</Text>
+                      <Text className="text-lg font-bold text-red-500">{formatPrice(item.gia_sau_giam)}</Text>
                       <View className="flex flex-row items-center mt-1">
                         <Tags color={"#ff4538"} size={16} />
-                        <Text className="ml-1 text-sm text-gray-400 line-through">{item.lastPrice}</Text>
+                        <Text className="ml-1 text-sm text-gray-400 line-through">{formatPrice(item.gia_goc)}</Text>
                       </View>
                     </View>
                     <Pressable
+                      onPress={() => {
+                        handleAddToCart(item.id);
+                      }}
                       className="items-center justify-center w-10 h-10 bg-red-400 shadow-lg rounded-xl shadow-red-400/40 active:scale-90"
                       style={{
                         shadowOffset: { width: 0, height: 4 },
