@@ -1,31 +1,23 @@
 // App-Food/src/screens/account/hook.ts
 
+import API_BASE_URL from "@/src/config/api";
 import axios from "axios";
 import { useEffect, useState } from "react";
 import { Alert } from "react-native";
 import UserSession from "../../utils/userSession";
-import {
-  ChangePasswordData,
-  ChangePasswordResponse,
-  UpdateUserData,
-  UpdateUserResponse,
-  User,
-} from "./type";
+import { ChangePasswordData, ChangePasswordResponse, UpdateUserData, UpdateUserResponse, User } from "./type";
 
-// URL Backend
-const API_BASE_URL = "http://192.168.1.3:5000/api";  // ✅ ĐÚNG
 export const useAccount = (goAddress?: () => void) => {
   const [user, setUser] = useState<User | null>(null);
   const [showEditModal, setShowEditModal] = useState(false);
   const [showPasswordModal, setShowPasswordModal] = useState(false);
-  
 
   // Edit Profile States
   const [editFullName, setEditFullName] = useState("");
   const [editPhone, setEditPhone] = useState("");
   const [editEmail, setEditEmail] = useState("");
   const [isLoadingUpdate, setIsLoadingUpdate] = useState(false);
-  
+
   // Password States
   const [oldPassword, setOldPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -39,32 +31,27 @@ export const useAccount = (goAddress?: () => void) => {
   // Load user từ AsyncStorage
   const loadUser = async () => {
     const userData = await UserSession.getUser();
-  if (userData) {
-    setUser(userData);
-    setEditFullName(userData.full_name || "");
-    setEditPhone(userData.phone || "");
-    setEditEmail(userData.email || "");
-  }
-};
-
+    if (userData) {
+      setUser(userData);
+      setEditFullName(userData.full_name || "");
+      setEditPhone(userData.phone || "");
+      setEditEmail(userData.email || "");
+    }
+  };
 
   // Đăng xuất
   const handleLogout = async () => {
-    Alert.alert(
-      "Xác nhận",
-      "Bạn có chắc chắn muốn đăng xuất?",
-      [
-        { text: "Hủy", style: "cancel" },
-        {
-          text: "Đăng xuất",
-          onPress: async () => {
-            await UserSession.clearSession();
-            
-            setUser(null);
-          }
-        }
-      ]
-    );
+    Alert.alert("Xác nhận", "Bạn có chắc chắn muốn đăng xuất?", [
+      { text: "Hủy", style: "cancel" },
+      {
+        text: "Đăng xuất",
+        onPress: async () => {
+          await UserSession.clearSession();
+
+          setUser(null);
+        },
+      },
+    ]);
   };
 
   // Cập nhật thông tin profile - GỌI API
@@ -86,16 +73,12 @@ export const useAccount = (goAddress?: () => void) => {
         email: editEmail,
       };
 
-      const response = await axios.put<UpdateUserResponse>(
-        `${API_BASE_URL}/user/update/${user.user_id}`,
-        updateData,
-        {
-          headers: {
-            "Content-Type": "application/json",
-          },
-          timeout: 10000,
-        }
-      );
+      const response = await axios.put<UpdateUserResponse>(`${API_BASE_URL}/user/update/${user.user_id}`, updateData, {
+        headers: {
+          "Content-Type": "application/json",
+        },
+        timeout: 10000,
+      });
 
       const result = response.data;
 
@@ -118,7 +101,7 @@ export const useAccount = (goAddress?: () => void) => {
       }
     } catch (error: any) {
       console.error("Update profile error:", error);
-      
+
       if (axios.isAxiosError(error)) {
         if (error.code === "ECONNABORTED") {
           Alert.alert("Lỗi", "Kết nối timeout. Vui lòng thử lại.");
@@ -139,23 +122,19 @@ export const useAccount = (goAddress?: () => void) => {
 
   // Xóa tài khoản
   const handleDeleteAccount = () => {
-    Alert.alert(
-      "Xóa tài khoản",
-      "Bạn có chắc chắn muốn xóa tài khoản? Hành động này không thể hoàn tác.",
-      [
-        { text: "Hủy", style: "cancel" },
-        {
-          text: "Xóa",
-          style: "destructive",
-          onPress: async () => {
-            await UserSession.clearSession();
-            setUser(null);
-            setShowEditModal(false);
-            Alert.alert("Thành công", "Đã xóa tài khoản");
-          }
-        }
-      ]
-    );
+    Alert.alert("Xóa tài khoản", "Bạn có chắc chắn muốn xóa tài khoản? Hành động này không thể hoàn tác.", [
+      { text: "Hủy", style: "cancel" },
+      {
+        text: "Xóa",
+        style: "destructive",
+        onPress: async () => {
+          await UserSession.clearSession();
+          setUser(null);
+          setShowEditModal(false);
+          Alert.alert("Thành công", "Đã xóa tài khoản");
+        },
+      },
+    ]);
   };
 
   // Đổi mật khẩu - GỌI API
@@ -186,16 +165,12 @@ export const useAccount = (goAddress?: () => void) => {
         mat_khau_moi: newPassword,
       };
 
-      const response = await axios.post<ChangePasswordResponse>(
-        `${API_BASE_URL}/auth/reset-password`,
-        passwordData,
-        {
-          headers: {
-            "Content-Type": "application/json",
-          },
-          timeout: 10000,
-        }
-      );
+      const response = await axios.post<ChangePasswordResponse>(`${API_BASE_URL}/auth/reset-password`, passwordData, {
+        headers: {
+          "Content-Type": "application/json",
+        },
+        timeout: 10000,
+      });
 
       const result = response.data;
 
@@ -210,7 +185,7 @@ export const useAccount = (goAddress?: () => void) => {
       }
     } catch (error: any) {
       console.error("Change password error:", error);
-      
+
       if (axios.isAxiosError(error)) {
         if (error.code === "ECONNABORTED") {
           Alert.alert("Lỗi", "Kết nối timeout. Vui lòng thử lại.");

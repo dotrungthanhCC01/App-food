@@ -4,9 +4,9 @@
 // ============================================
 
 import { Ionicons } from "@expo/vector-icons";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import React, { useEffect, useState } from "react";
+
 import {
   ActivityIndicator,
   Alert,
@@ -17,8 +17,10 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import UserSession from "../../src/utils/userSession";
+import API_BASE_URL from "@/src/config/api";
 
-const API_BASE_URL = "http://192.168.1.3:5000/api";
+
 
 interface Address {
   id: number;
@@ -40,27 +42,36 @@ const AddressListScreen: React.FC = () => {
   const [addresses, setAddresses] = useState<Address[]>([]);
 
   useEffect(() => {
-    initializeAndFetch();
+    initializeUser();
   }, []);
 
-  const initializeAndFetch = async () => {
-    try {
-      const storedUserId = await AsyncStorage.getItem("nguoi_dung_id");
-      const userId = storedUserId ? parseInt(storedUserId) : null;
+  // ✅ 2. Fetch addresses khi có nguoiDungId
+  useEffect(() => {
+    if (nguoiDungId) {
+      fetchAddresses(nguoiDungId);
+    }
+  }, [nguoiDungId]);
 
+  const initializeUser = async () => {
+    try {
+      const userId = await UserSession.getUserId();
       if (userId) {
         setNguoiDungId(userId);
-        await fetchAddresses(userId);
+        console.log("✅ Sử dụng userId từ UserSession:", userId);
+      } else {
+        console.warn("⚠️ Không tìm thấy user_id");
+        setLoading(false); // ✅ Tắt loading nếu không có user
       }
     } catch (error) {
-      console.error("❌ Lỗi khi khởi tạo:", error);
-      setLoading(false);
+      console.error("❌ Lỗi khi khởi tạo user:", error);
+      setLoading(false); // ✅ Tắt loading khi có lỗi
     }
   };
 
-  const fetchAddresses = async (userId: number) => {
+  const fetchAddresses = async (nguoiDungId: number) => {
     try {
-      const response = await fetch(`${API_BASE_URL}/address/${userId}`);
+      setLoading(true); // ✅ Bật loading khi fetch
+      const response = await fetch(`${API_BASE_URL}/address/${nguoiDungId}`);
       const data = await response.json();
 
       console.log("📍 Address data:", data);
@@ -74,7 +85,7 @@ const AddressListScreen: React.FC = () => {
       console.error("❌ Lỗi khi tải địa chỉ:", error);
       Alert.alert("Lỗi", "Không thể tải danh sách địa chỉ");
     } finally {
-      setLoading(false);
+      setLoading(false); // ✅ Luôn tắt loading
     }
   };
 

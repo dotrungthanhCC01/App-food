@@ -1,9 +1,10 @@
 import { useRouter } from "expo-router";
 import { Plus, ShoppingCart, Tags } from "lucide-react-native";
 import React, { useEffect, useRef, useState } from "react";
-import { Dimensions, Image, Linking, Pressable, ScrollView, Text, TouchableOpacity, View } from "react-native";
+import { Alert, Dimensions, Image, Linking, Pressable, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { useCart } from "../../contexts/CartContext";
 import { formatPrice } from "../../utils/formatHelper";
+import UserSession from "../../utils/userSession";
 import { addToCart, getHomeProducts } from "./hook";
 
 const { width: screenWidth } = Dimensions.get("window");
@@ -58,8 +59,22 @@ const HomeScreen = () => {
 
   const { cartCount, setCartCount } = useCart();
 
-  const handleCartPress = () => {
-    router.push("/cart");
+  const handleCartPress = async () => {
+    const user_id = await UserSession.getUserId();
+    if (!user_id) {
+      Alert.alert("Thông báo", "Vui lòng đăng nhập để xem được giỏ hàng");
+    } else {
+      router.push(`/cart`);
+    }
+  };
+
+  const handlePressItem = async (item_id: number) => {
+    const user_id = await UserSession.getUserId();
+    if (!user_id) {
+      Alert.alert("Thông báo", "vui lòng đăng nhập để xem được thông tin chi tiết sản phẩm");
+    } else {
+      router.push(`/items/${item_id}`);
+    }
   };
 
   const handleAddToCart = async (productId: number) => {
@@ -222,9 +237,6 @@ const HomeScreen = () => {
             <View>
               <Text className="text-2xl font-bold text-gray-800">ƯU ĐÃI ĐẶC BIỆT</Text>
             </View>
-            <Pressable className="flex-row items-center px-3 py-2 bg-red-50 rounded-2xl active:scale-95">
-              <Text className="text-base font-semibold text-red-500">Xem tất cả</Text>
-            </Pressable>
           </View>
 
           <ScrollView
@@ -236,7 +248,7 @@ const HomeScreen = () => {
             {products.map((item) => (
               <Pressable
                 onPress={() => {
-                  router.push(`/items/${item.id}`);
+                  handlePressItem(item.id);
                 }}
                 key={item.id}
                 className="mx-2 transition-all bg-white shadow-xl rounded-3xl shadow-gray-300/50 active:scale-95"
@@ -291,9 +303,6 @@ const HomeScreen = () => {
             <View>
               <Text className="text-2xl font-bold text-gray-800">TIN TỨC</Text>
             </View>
-            <Pressable className="flex-row items-center px-3 py-2 bg-red-50 rounded-2xl active:scale-95">
-              <Text className="text-base font-semibold text-red-500">Xem tất cả</Text>
-            </Pressable>
           </View>
 
           <ScrollView

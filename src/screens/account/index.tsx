@@ -1,11 +1,13 @@
 // App-Food/src/screens/account/index.tsx
 
 import { Ionicons } from "@expo/vector-icons";
+import { useRouter } from "expo-router";
 import React from "react";
 import {
   ActivityIndicator,
   Alert,
   Image,
+  Linking,
   Modal,
   ScrollView,
   StyleSheet,
@@ -14,6 +16,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import UserSession from "../../utils/userSession";
 import { useAccount } from "./hook";
 
 interface AccountScreenProps {
@@ -23,6 +26,7 @@ interface AccountScreenProps {
 }
 
 const AccountScreen = ({ goLogin, goRegister, goAddress }: AccountScreenProps) => {
+  const router = useRouter();
   const {
     user,
     showEditModal,
@@ -49,6 +53,24 @@ const AccountScreen = ({ goLogin, goRegister, goAddress }: AccountScreenProps) =
     handleChangePassword,
     handleGoAddress,
   } = useAccount(goAddress);
+
+  const handleGoHistory = async () => {
+    const user_id = await UserSession.getUserId();
+    if (!user_id) {
+      Alert.alert("Thông báo", "vui lòng đăng nhập để xem được lịch sử đơn hàng");
+    } else {
+      router.push(`/(tabs)/history`);
+    }
+  };
+
+  const handleGoFavourite = async () => {
+    const user_id = await UserSession.getUserId();
+    if (!user_id) {
+      Alert.alert("Thông báo", "vui lòng đăng nhập để thêm được sản phẩm yêu thích");
+    } else {
+      router.push(`/(tabs)/likeList`);
+    }
+  };
 
   return (
     <View style={styles.container}>
@@ -150,33 +172,23 @@ const AccountScreen = ({ goLogin, goRegister, goAddress }: AccountScreenProps) =
           <MenuItem
             icon="logo-facebook"
             title="Tài khoản mạng xã hội"
-            onPress={() => Alert.alert("Thông báo", "Tính năng đang phát triển")}
+            onPress={() => Linking.openURL("https://www.facebook.com/EasyLuv.3010?locale=vi_VN")}
           />
           <MenuItem icon="location" title="Địa chỉ giao hàng" onPress={handleGoAddress} />
           <MenuItem
             icon="document-text"
             title="Lịch sử đơn hàng"
-            onPress={() => Alert.alert("Thông báo", "Tính năng đang phát triển")}
+            onPress={() => {
+              handleGoHistory();
+            }}
           />
-          <MenuItem
-            icon="pricetag"
-            title="Coupon của tôi"
-            onPress={() => Alert.alert("Thông báo", "Tính năng đang phát triển")}
-          />
+
           <MenuItem
             icon="heart"
             title="Món yêu thích"
-            onPress={() => Alert.alert("Thông báo", "Tính năng đang phát triển")}
-          />
-          <MenuItem
-            icon="help-circle"
-            title="Hỗ trợ"
-            onPress={() => Alert.alert("Thông báo", "Tính năng đang phát triển")}
-          />
-          <MenuItem
-            icon="chatbubbles"
-            title="Ý kiến khách hàng"
-            onPress={() => Alert.alert("Thông báo", "Tính năng đang phát triển")}
+            onPress={() => {
+              handleGoFavourite();
+            }}
           />
         </View>
 

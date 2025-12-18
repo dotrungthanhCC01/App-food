@@ -5,9 +5,9 @@ import { useState } from "react";
 import { Alert } from "react-native";
 import UserSession from "../../utils/userSession";
 import { LoginResponse, UserData } from "./type";
-
+import API_BASE_URL from "@/src/config/api";
 // URL Backend
-const API_BASE_URL = "http://192.168.1.3:5000/api";
+
 
 export const useLogin = (goBack?: () => void) => {
   const [email, setEmail] = useState("");

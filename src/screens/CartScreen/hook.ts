@@ -2,8 +2,10 @@ import { useEffect, useState } from "react";
 import { CartData } from "../CartScreen/types";
 import DataService from "../../services/dataService";
 import { useCart as useCartContext } from "../../contexts/CartContext";
+import useUserId from "../../utils/useUserId";
 
-const useCart = (nguoi_dung_id: number) => {
+const useCart = () => {
+    const { userId } = useUserId(); // ✅ LẤY USER ID CHUẨN
     const { setCartCount } = useCartContext();
 
     const [cart, setCart] = useState<CartData | null>(null);
@@ -11,17 +13,23 @@ const useCart = (nguoi_dung_id: number) => {
     const [error, setError] = useState<Error | null>(null);
 
     const fetchCart = async () => {
+        if (!userId) {
+            setCart(null);
+            setCartCount(0);
+            setLoading(false);
+            return;
+        }
+
         try {
             setLoading(true);
 
-            const res = await DataService.getCart(nguoi_dung_id);
+            const res = await DataService.getCart(userId);
             const cartData = res.data;
 
             setCart(cartData);
 
-            // ✅ CẬP NHẬT BADGE HEADER (QUAN TRỌNG)
+            // ✅ CẬP NHẬT BADGE HEADER
             setCartCount(cartData?.soLuongSanPham || 0);
-
         } catch (err: any) {
             setError(err);
         } finally {
@@ -30,14 +38,19 @@ const useCart = (nguoi_dung_id: number) => {
     };
 
     // 🔥 Update số lượng sản phẩm
-    const updateItemQuantity = async (san_pham_id: number, newQty: number) => {
+    const updateItemQuantity = async (
+        san_pham_id: number,
+        newQty: number
+    ) => {
+        if (!userId) return;
+
         try {
             await DataService.updateCartByProduct(
-                nguoi_dung_id,
+                userId,
                 san_pham_id,
                 newQty
             );
-            await fetchCart(); // ✅ cart + badge update
+            await fetchCart();
         } catch (err) {
             console.log("Lỗi updateCart:", err);
         }
@@ -45,12 +58,14 @@ const useCart = (nguoi_dung_id: number) => {
 
     // 🔥 Xóa sản phẩm khỏi giỏ hàng
     const removeItem = async (san_pham_id: number) => {
+        if (!userId) return;
+
         try {
             await DataService.removeProductFromCart(
-                nguoi_dung_id,
+                userId,
                 san_pham_id
             );
-            await fetchCart(); // ✅ cart + badge update
+            await fetchCart();
         } catch (err) {
             console.log("Lỗi removeProduct:", err);
         }
@@ -58,7 +73,7 @@ const useCart = (nguoi_dung_id: number) => {
 
     useEffect(() => {
         fetchCart();
-    }, [nguoi_dung_id]);
+    }, [userId]);
 
     return {
         cart,
@@ -66,7 +81,7 @@ const useCart = (nguoi_dung_id: number) => {
         error,
         refetch: fetchCart,
         updateItemQuantity,
-        removeItem
+        removeItem,
     };
 };
 

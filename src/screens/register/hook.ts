@@ -1,12 +1,12 @@
 // App-Food/src/screens/register/hook.ts
-
+import API_BASE_URL from "@/src/config/api";
 import axios from "axios";
 import { useState } from "react";
 import { Alert } from "react-native";
 import { RegisterFormData, RegisterResponse } from "./type";
 
 // URL Backend
-const API_BASE_URL = "http://192.168.1.3:5000/api"; // ✅ ĐÚNG
+
 export const useRegister = (goLogin?: () => void) => {
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");

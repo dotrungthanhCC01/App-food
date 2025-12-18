@@ -4,9 +4,9 @@
 // ============================================
 
 import { Ionicons } from "@expo/vector-icons";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import API_BASE_URL from "../../src/config/api";
 import {
   ActivityIndicator,
   Alert,
@@ -18,8 +18,8 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import UserSession from "../../src/utils/userSession";
 
-const API_BASE_URL = "http://192.168.1.3:5000/api";
 
 interface Address {
   id: number;
@@ -35,7 +35,9 @@ const AddAddressScreen: React.FC = () => {
   const router = useRouter();
   const params = useLocalSearchParams();
 
+  const [nguoiDungId, setNguoiDungId] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
+  const [initializing, setInitializing] = useState(true);
 
   const [formData, setFormData] = useState({
     ten_nhan: "",
@@ -47,6 +49,47 @@ const AddAddressScreen: React.FC = () => {
   });
 
   const fromCheckout = params.fromCheckout === "true";
+
+  // ✅ Khởi tạo user khi component mount
+  useEffect(() => {
+    initializeUser();
+  }, []);
+
+  const initializeUser = async () => {
+    try {
+      // 1. Ưu tiên lấy từ params (nếu có)
+      const paramUserId = params.nguoiDungId;
+      if (paramUserId && paramUserId !== "undefined") {
+        const userId = Number(paramUserId);
+        if (!isNaN(userId) && userId > 0) {
+          setNguoiDungId(userId);
+          console.log("✅ Sử dụng userId từ params:", userId);
+          setInitializing(false);
+          return;
+        }
+      }
+
+      // 2. Lấy từ UserSession
+      const userId = await UserSession.getUserId();
+      if (userId) {
+        setNguoiDungId(userId);
+        console.log("✅ Sử dụng userId từ UserSession:", userId);
+      } else {
+        console.warn("⚠️ Không tìm thấy user_id");
+        Alert.alert("Thông báo", "Vui lòng đăng nhập lại", [
+          {
+            text: "OK",
+            onPress: () => router.back(),
+          },
+        ]);
+      }
+    } catch (error) {
+      console.error("❌ Lỗi khi khởi tạo user:", error);
+      Alert.alert("Lỗi", "Không thể tải thông tin người dùng");
+    } finally {
+      setInitializing(false);
+    }
+  };
 
   const handleChange = (field: string, value: string) => {
     setFormData((prev) => ({
@@ -90,22 +133,20 @@ const AddAddressScreen: React.FC = () => {
   const handleSubmit = async () => {
     if (!validateForm()) return;
 
+    // ✅ Kiểm tra nguoiDungId
+    if (!nguoiDungId) {
+      Alert.alert("Lỗi", "Không tìm thấy thông tin người dùng");
+      return;
+    }
+
     setLoading(true);
 
     try {
-      const storedUserId = await AsyncStorage.getItem("nguoi_dung_id");
-      const userId = storedUserId ? parseInt(storedUserId) : null;
-
-      if (!userId) {
-        Alert.alert("Lỗi", "Không tìm thấy thông tin người dùng");
-        return;
-      }
-
       const response = await fetch(`${API_BASE_URL}/address`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          nguoi_dung_id: userId,
+          nguoi_dung_id: nguoiDungId,
           ...formData,
         }),
       });
@@ -127,7 +168,7 @@ const AddAddressScreen: React.FC = () => {
                 router.push({
                   pathname: `/payment/PaymentScreen`,
                   params: {
-                    nguoiDungId: userId.toString(),
+                    nguoiDungId: nguoiDungId.toString(),
                     selectedAddress: JSON.stringify(newAddress),
                   },
                 });
@@ -147,6 +188,16 @@ const AddAddressScreen: React.FC = () => {
       setLoading(false);
     }
   };
+
+  // ✅ Loading state khi đang khởi tạo
+  if (initializing) {
+    return (
+      <View style={styles.loadingContainer}>
+        <ActivityIndicator size="large" color="#FF6B6B" />
+        <Text style={styles.loadingText}>Đang tải...</Text>
+      </View>
+    );
+  }
 
   return (
     <SafeAreaView style={styles.container}>
@@ -263,6 +314,17 @@ const AddAddressScreen: React.FC = () => {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#F5F5F5" },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "#F5F5F5",
+  },
+  loadingText: {
+    marginTop: 10,
+    fontSize: 14,
+    color: "#666",
+  },
   header: {
     flexDirection: "row",
     alignItems: "center",

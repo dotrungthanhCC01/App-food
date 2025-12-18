@@ -1,6 +1,9 @@
+import { formatPrice } from "@/src/utils/formatHelper";
+import { router } from "expo-router";
 import React from "react";
 import { ActivityIndicator, Alert, FlatList, Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import DataService from "../../services/dataService";
+import useUserId from "../../utils/useUserId";
 import { Order } from "./types";
 
 interface Props {
@@ -11,8 +14,9 @@ interface Props {
 }
 
 const Body: React.FC<Props> = ({ loading, orders, selected, refetch }) => {
+  const { userId } = useUserId();
+  if (!userId) return;
   const handleCancel = async (id: number) => {
-    const nguoi_dung_id = 1; // cố định, giống hook
     console.log(">>> Cancel Pressed, orderId =", id); // 👈 LOG 1
     Alert.alert("Xác nhận", "Bạn chắc chắn muốn hủy đơn hàng này?", [
       { text: "Không", style: "cancel" },
@@ -22,7 +26,7 @@ const Body: React.FC<Props> = ({ loading, orders, selected, refetch }) => {
         onPress: async () => {
           try {
             console.log(">>> Calling API cancelOrder..."); // 👈 LOG 2
-            const res = await DataService.cancelOrder(id, nguoi_dung_id);
+            const res = await DataService.cancelOrder(id, userId);
             console.log(">>> API Response cancelOrder =", res); // 👈 LOG 3
 
             // axios trả về full response => cần res.data
@@ -59,14 +63,19 @@ const Body: React.FC<Props> = ({ loading, orders, selected, refetch }) => {
       data={orders}
       keyExtractor={(item) => item.id.toString()}
       renderItem={({ item }) => (
-        <View style={styles.card}>
+        <TouchableOpacity
+          onPress={() => {
+            router.push(`/itemsHistory/${item.id} ` as any);
+          }}
+          style={styles.card}
+        >
           {/* ẢNH */}
           <Image source={{ uri: item.anh_dai_dien }} style={styles.image} resizeMode="cover" />
 
           {/* THÔNG TIN */}
           <View style={styles.info}>
             <Text style={styles.title}>Tổng sản phẩm: {item.tong_san_pham}</Text>
-            <Text>Tổng tiền: {item.tong_tien}đ</Text>
+            <Text>Tổng tiền: {formatPrice(Number(item.tong_tien))}</Text>
             {item.ghi_chu ? <Text>Ghi chú: {item.ghi_chu}</Text> : null}
 
             {/* NÚT HỦY — chỉ hiện khi tab đầu tiên */}
@@ -76,7 +85,7 @@ const Body: React.FC<Props> = ({ loading, orders, selected, refetch }) => {
               </TouchableOpacity>
             )}
           </View>
-        </View>
+        </TouchableOpacity>
       )}
     />
   );

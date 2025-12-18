@@ -1,6 +1,17 @@
+import UserSession from "@/src/utils/userSession";
 import { useRouter } from "expo-router";
 import React from "react";
-import { ActivityIndicator, FlatList, Image, Pressable, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import {
+  ActivityIndicator,
+  Alert,
+  FlatList,
+  Image,
+  Pressable,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 import { useCart } from "../../contexts/CartContext";
 import DataService from "../../services/dataService";
 import useProducts from "./hooks/useProducts";
@@ -13,23 +24,35 @@ interface BodyProps {
 const ProductItem: React.FC<{ product: Product }> = ({ product }) => {
   const router = useRouter();
   const { setCartCount } = useCart();
-  const nguoi_dung_id = 1;
+
+  const handlePressItem = async (item_id: number) => {
+    const user_id = await UserSession.getUserId();
+    if (!user_id) {
+      Alert.alert("Thông báo", "vui lòng đăng nhập để xem chi tiết sản phẩm");
+    } else {
+      router.push(`/items/${item_id}`);
+    }
+  };
 
   const handleAddToCart = async () => {
+    const userId = await UserSession.getUserId();
+    if (!userId) {
+      Alert.alert("Thông báo", "vui lòng đăng nhập để thêm vào giỏ hàng");
+    }
     try {
-      await DataService.addToCart(nguoi_dung_id, product.id, 1);
+      await DataService.addToCart(userId, product.id, 1);
 
       // ✅ LUÔN ĐÚNG – dù đang là 3 hay 100
       setCartCount((prev) => prev + 1);
     } catch (err) {
-      console.error("Lỗi thêm vào giỏ:", err);
+      // console.error("Lỗi thêm vào giỏ:", err);
     }
   };
 
   return (
     <Pressable
       onPress={() => {
-        router.push(`/items/${product.id}`);
+        handlePressItem(product.id);
       }}
       className="border border-red-300 rounded-2xl "
       style={styles.productItem}

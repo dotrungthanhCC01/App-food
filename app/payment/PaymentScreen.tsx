@@ -1,5 +1,5 @@
+import API_BASE_URL from "@/src/config/api";
 import { Ionicons } from "@expo/vector-icons";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useLocalSearchParams, useRouter } from "expo-router"; // ✅ THÊM IMPORT NÀY
 import React, { useEffect, useState } from "react";
 import {
@@ -14,8 +14,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-
-const API_BASE_URL = "http://192.168.1.3:5000/api";
+import UserSession from "../../src/utils/userSession";
 
 interface CartItem {
   id: number;
@@ -87,24 +86,16 @@ const PaymentScreen: React.FC = () => {
 
   const initializeUser = async () => {
     try {
-      const paramUserId = params.nguoiDungId;
-      if (paramUserId) {
-        await AsyncStorage.setItem("user_id", paramUserId.toString());
-        setNguoiDungId(Number(paramUserId));
-        return;
-      }
-
-      const storedUserId = await AsyncStorage.getItem("user_id");
-      if (storedUserId) {
-        setNguoiDungId(parseInt(storedUserId));
+      // 2. Lấy từ UserSession
+      const userId = await UserSession.getUserId();
+      if (userId) {
+        setNguoiDungId(userId);
+        console.log("✅ Sử dụng userId từ UserSession:", userId);
       } else {
-        const mockUserId = 1;
-        await AsyncStorage.setItem("user_id", mockUserId.toString());
-        setNguoiDungId(mockUserId);
+        console.warn("⚠️ Không tìm thấy user_id");
       }
     } catch (error) {
       console.error("❌ Lỗi khi khởi tạo user:", error);
-      Alert.alert("Lỗi", "Không thể khởi tạo phiên đăng nhập");
     }
   };
 

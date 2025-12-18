@@ -5,15 +5,15 @@ import { useEffect, useState } from "react";
 import { Alert } from "react-native";
 import UserSession from "../../utils/userSession";
 import { Address } from "./type";
-
+import API_BASE_URL from "@/src/config/api";
 // URL Backend
-const API_BASE_URL = "http://192.168.1.3:5000/api";
+
 
 export const useAddress = () => {
   const [addresses, setAddresses] = useState<Address[]>([]);
   const [showAddressModal, setShowAddressModal] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  
+
   // Address Form States
   const [addressName, setAddressName] = useState("");
   const [addressPhone, setAddressPhone] = useState("");
@@ -34,22 +34,22 @@ export const useAddress = () => {
   // Load user_id từ AsyncStorage
   const loadUserId = async () => {
     const id = await UserSession.getUserId();
-  if (id) {
-    setUserId(id);
-  }
-};
+    if (id) {
+      setUserId(id);
+    }
+  };
 
   // Load địa chỉ từ API
   const loadAddresses = async () => {
     if (!userId) {
-      console.log('⚠️ No userId, skipping load');
+      console.log("⚠️ No userId, skipping load");
       return;
     }
 
     setIsLoading(true);
-    
+
     const url = `${API_BASE_URL}/address/${userId}`;
-    console.log('🔥 Loading addresses from:', url);
+    console.log("🔥 Loading addresses from:", url);
 
     try {
       const response = await axios.get(url, {
@@ -59,7 +59,7 @@ export const useAddress = () => {
         timeout: 10000,
       });
 
-      console.log('✅ Response data:', JSON.stringify(response.data, null, 2));
+      console.log("✅ Response data:", JSON.stringify(response.data, null, 2));
 
       const result = response.data;
 
@@ -70,30 +70,25 @@ export const useAddress = () => {
           nguoi_dung_id: item.nguoi_dung_id,
           ten_nguoi_nhan: item.ten_nhan,
           sdt: item.so_dien_thoai,
-          dia_chi: [
-            item.dia_chi_chi_tiet,
-            item.phuong_xa,
-            item.quan_huyen,
-            item.thanh_pho
-          ].filter(Boolean).join(', '),
+          dia_chi: [item.dia_chi_chi_tiet, item.phuong_xa, item.quan_huyen, item.thanh_pho].filter(Boolean).join(", "),
           mac_dinh: item.mac_dinh || false,
         }));
 
-        console.log('✅ Mapped addresses:', mappedAddresses.length);
+        console.log("✅ Mapped addresses:", mappedAddresses.length);
         setAddresses(mappedAddresses);
       } else {
-        console.log('⚠️ No addresses or success=false');
+        console.log("⚠️ No addresses or success=false");
         setAddresses([]);
       }
     } catch (error: any) {
-// ✅ Chỉ log error nếu KHÔNG PHẢI 400/404
-if (error.response?.status !== 400 && error.response?.status !== 404) {
-  console.error("❌ Load addresses error:", error.message);
-}      
+      // ✅ Chỉ log error nếu KHÔNG PHẢI 400/404
+      if (error.response?.status !== 400 && error.response?.status !== 404) {
+        console.error("❌ Load addresses error:", error.message);
+      }
       if (axios.isAxiosError(error)) {
         // Xử lý cả 400 và 404 - đều là "chưa có địa chỉ"
         if (error.response?.status === 404 || error.response?.status === 400) {
-          console.log('ℹ️ No addresses found - setting empty array');
+          console.log("ℹ️ No addresses found - setting empty array");
           setAddresses([]);
           // KHÔNG hiển thị Alert
         } else if (error.code === "ECONNABORTED") {
@@ -130,7 +125,7 @@ if (error.response?.status !== 400 && error.response?.status !== 404) {
 
   // Parse địa chỉ chi tiết (lấy phần đầu tiên trước dấu phẩy)
   const parseAddressDetail = (fullAddress: string): string => {
-    const parts = fullAddress.split(',');
+    const parts = fullAddress.split(",");
     return parts[0].trim();
   };
 
@@ -166,20 +161,16 @@ if (error.response?.status !== 400 && error.response?.status !== 404) {
           phuong_xa: null,
         };
 
-        console.log('🔄 Updating address:', editingAddressId, updateData);
+        console.log("🔄 Updating address:", editingAddressId, updateData);
 
-        const response = await axios.put(
-          `${API_BASE_URL}/address/${editingAddressId}`,
-          updateData,
-          {
-            headers: {
-              "Content-Type": "application/json",
-            },
-            timeout: 10000,
-          }
-        );
+        const response = await axios.put(`${API_BASE_URL}/address/${editingAddressId}`, updateData, {
+          headers: {
+            "Content-Type": "application/json",
+          },
+          timeout: 10000,
+        });
 
-        console.log('✅ Update response:', response.data);
+        console.log("✅ Update response:", response.data);
 
         const result = response.data;
 
@@ -203,20 +194,16 @@ if (error.response?.status !== 400 && error.response?.status !== 404) {
           mac_dinh: addresses.length === 0,
         };
 
-        console.log('➕ Creating address:', createData);
+        console.log("➕ Creating address:", createData);
 
-        const response = await axios.post(
-          `${API_BASE_URL}/address`,
-          createData,
-          {
-            headers: {
-              "Content-Type": "application/json",
-            },
-            timeout: 10000,
-          }
-        );
+        const response = await axios.post(`${API_BASE_URL}/address`, createData, {
+          headers: {
+            "Content-Type": "application/json",
+          },
+          timeout: 10000,
+        });
 
-        console.log('✅ Create response:', response.data);
+        console.log("✅ Create response:", response.data);
 
         const result = response.data;
 
@@ -230,7 +217,7 @@ if (error.response?.status !== 400 && error.response?.status !== 404) {
       }
     } catch (error: any) {
       console.error("❌ Save address error:", error);
-      
+
       if (axios.isAxiosError(error)) {
         if (error.code === "ECONNABORTED") {
           Alert.alert("Lỗi", "Kết nối timeout. Vui lòng thử lại.");
@@ -254,66 +241,59 @@ if (error.response?.status !== 400 && error.response?.status !== 404) {
   const handleDeleteAddress = async (id: number) => {
     if (!userId) return;
 
-    Alert.alert(
-      "Xác nhận",
-      "Bạn có chắc chắn muốn xóa địa chỉ này?",
-      [
-        { text: "Hủy", style: "cancel" },
-        {
-          text: "Xóa",
-          style: "destructive",
-          onPress: async () => {
-            setIsLoading(true);
-            try {
-              console.log('🗑️ Deleting address:', id);
+    Alert.alert("Xác nhận", "Bạn có chắc chắn muốn xóa địa chỉ này?", [
+      { text: "Hủy", style: "cancel" },
+      {
+        text: "Xóa",
+        style: "destructive",
+        onPress: async () => {
+          setIsLoading(true);
+          try {
+            console.log("🗑️ Deleting address:", id);
 
-              const response = await axios.delete(
-                `${API_BASE_URL}/address/${id}/${userId}`,
-                {
-                  headers: {
-                    "Content-Type": "application/json",
-                  },
-                  timeout: 10000,
-                }
-              );
+            const response = await axios.delete(`${API_BASE_URL}/address/${id}/${userId}`, {
+              headers: {
+                "Content-Type": "application/json",
+              },
+              timeout: 10000,
+            });
 
-              console.log('✅ Delete response:', response.data);
+            console.log("✅ Delete response:", response.data);
 
-              const result = response.data;
+            const result = response.data;
 
-              if (result.success) {
-                await loadAddresses();
-                Alert.alert("Thành công", "Đã xóa địa chỉ");
-              } else {
-                Alert.alert("Lỗi", result.message || "Xóa địa chỉ thất bại");
-              }
-            } catch (error: any) {
-              console.error("❌ Delete address error:", error);
-              
-              if (axios.isAxiosError(error)) {
-                if (error.code === "ECONNABORTED") {
-                  Alert.alert("Lỗi", "Kết nối timeout. Vui lòng thử lại.");
-                } else if (error.response) {
-                  Alert.alert("Lỗi", error.response.data?.message || "Xóa địa chỉ thất bại");
-                } else if (error.request) {
-                  Alert.alert("Lỗi", "Không thể kết nối đến server");
-                }
-              }
-            } finally {
-              setIsLoading(false);
+            if (result.success) {
+              await loadAddresses();
+              Alert.alert("Thành công", "Đã xóa địa chỉ");
+            } else {
+              Alert.alert("Lỗi", result.message || "Xóa địa chỉ thất bại");
             }
+          } catch (error: any) {
+            console.error("❌ Delete address error:", error);
+
+            if (axios.isAxiosError(error)) {
+              if (error.code === "ECONNABORTED") {
+                Alert.alert("Lỗi", "Kết nối timeout. Vui lòng thử lại.");
+              } else if (error.response) {
+                Alert.alert("Lỗi", error.response.data?.message || "Xóa địa chỉ thất bại");
+              } else if (error.request) {
+                Alert.alert("Lỗi", "Không thể kết nối đến server");
+              }
+            }
+          } finally {
+            setIsLoading(false);
           }
-        }
-      ]
-    );
+        },
+      },
+    ]);
   };
 
   // Đặt địa chỉ mặc định - CHỈ TRÊN UI
   const handleSetDefaultAddress = (id: number) => {
-    console.log('⭐ Setting default address (UI only):', id);
-    
-    setAddresses(prevAddresses => 
-      prevAddresses.map(addr => ({
+    console.log("⭐ Setting default address (UI only):", id);
+
+    setAddresses((prevAddresses) =>
+      prevAddresses.map((addr) => ({
         ...addr,
         mac_dinh: addr.dia_chi_id === id,
       }))
