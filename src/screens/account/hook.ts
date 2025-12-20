@@ -1,16 +1,25 @@
-// App-Food/src/screens/account/hook.ts
-
-import API_BASE_URL from "@/src/config/api";
 import axios from "axios";
 import { useEffect, useState } from "react";
 import { Alert } from "react-native";
 import UserSession from "../../utils/userSession";
-import { ChangePasswordData, ChangePasswordResponse, UpdateUserData, UpdateUserResponse, User } from "./type";
+import { useCart as useCartContext } from "../../contexts/CartContext";
+import useUserId from "@/src/utils/useUserId";
+import {
+  ChangePasswordData,
+  ChangePasswordResponse,
+  UpdateUserData,
+  UpdateUserResponse,
+  User,
+} from "./type";
+import API_BASE_URL from "@/src/config/api";
+
+// URL Backend
 
 export const useAccount = (goAddress?: () => void) => {
   const [user, setUser] = useState<User | null>(null);
   const [showEditModal, setShowEditModal] = useState(false);
   const [showPasswordModal, setShowPasswordModal] = useState(false);
+  const { resetCart } = useCartContext();
 
   // Edit Profile States
   const [editFullName, setEditFullName] = useState("");
@@ -39,19 +48,24 @@ export const useAccount = (goAddress?: () => void) => {
     }
   };
 
+
   // Đăng xuất
   const handleLogout = async () => {
-    Alert.alert("Xác nhận", "Bạn có chắc chắn muốn đăng xuất?", [
-      { text: "Hủy", style: "cancel" },
-      {
-        text: "Đăng xuất",
-        onPress: async () => {
-          await UserSession.clearSession();
-
-          setUser(null);
-        },
-      },
-    ]);
+    Alert.alert(
+      "Xác nhận",
+      "Bạn có chắc chắn muốn đăng xuất?",
+      [
+        { text: "Hủy", style: "cancel" },
+        {
+          text: "Đăng xuất",
+          onPress: async () => {
+            await UserSession.clearSession();
+            resetCart();
+            setUser(null);
+          }
+        }
+      ]
+    );
   };
 
   // Cập nhật thông tin profile - GỌI API
@@ -73,12 +87,16 @@ export const useAccount = (goAddress?: () => void) => {
         email: editEmail,
       };
 
-      const response = await axios.put<UpdateUserResponse>(`${API_BASE_URL}/user/update/${user.user_id}`, updateData, {
-        headers: {
-          "Content-Type": "application/json",
-        },
-        timeout: 10000,
-      });
+      const response = await axios.put<UpdateUserResponse>(
+        `${API_BASE_URL}/user/update/${user.user_id}`,
+        updateData,
+        {
+          headers: {
+            "Content-Type": "application/json",
+          },
+          timeout: 10000,
+        }
+      );
 
       const result = response.data;
 
@@ -122,19 +140,23 @@ export const useAccount = (goAddress?: () => void) => {
 
   // Xóa tài khoản
   const handleDeleteAccount = () => {
-    Alert.alert("Xóa tài khoản", "Bạn có chắc chắn muốn xóa tài khoản? Hành động này không thể hoàn tác.", [
-      { text: "Hủy", style: "cancel" },
-      {
-        text: "Xóa",
-        style: "destructive",
-        onPress: async () => {
-          await UserSession.clearSession();
-          setUser(null);
-          setShowEditModal(false);
-          Alert.alert("Thành công", "Đã xóa tài khoản");
-        },
-      },
-    ]);
+    Alert.alert(
+      "Xóa tài khoản",
+      "Bạn có chắc chắn muốn xóa tài khoản? Hành động này không thể hoàn tác.",
+      [
+        { text: "Hủy", style: "cancel" },
+        {
+          text: "Xóa",
+          style: "destructive",
+          onPress: async () => {
+            await UserSession.clearSession();
+            setUser(null);
+            setShowEditModal(false);
+            Alert.alert("Thành công", "Đã xóa tài khoản");
+          }
+        }
+      ]
+    );
   };
 
   // Đổi mật khẩu - GỌI API
@@ -165,12 +187,16 @@ export const useAccount = (goAddress?: () => void) => {
         mat_khau_moi: newPassword,
       };
 
-      const response = await axios.post<ChangePasswordResponse>(`${API_BASE_URL}/auth/reset-password`, passwordData, {
-        headers: {
-          "Content-Type": "application/json",
-        },
-        timeout: 10000,
-      });
+      const response = await axios.post<ChangePasswordResponse>(
+        `${API_BASE_URL}/auth/reset-password`,
+        passwordData,
+        {
+          headers: {
+            "Content-Type": "application/json",
+          },
+          timeout: 10000,
+        }
+      );
 
       const result = response.data;
 

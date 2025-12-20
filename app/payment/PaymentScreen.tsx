@@ -231,6 +231,31 @@ const PaymentScreen: React.FC = () => {
       return;
     }
 
+    // ✅ THÊM ALERT XÁC NHẬN TẠI ĐÂY
+    Alert.alert(
+      "Xác nhận đặt hàng", // Tiêu đề
+      "Bạn có chắc chắn muốn đặt hàng không?", // Nội dung
+      [
+        {
+          text: "Hủy",
+          style: "cancel", // Style nút hủy
+          onPress: () => console.log("❌ Hủy đặt hàng"),
+        },
+        {
+          text: "Xác nhận",
+          style: "default", // Style nút xác nhận
+          onPress: () => {
+            console.log("✅ Xác nhận đặt hàng");
+            submitOrder(); // Gọi hàm đặt hàng
+          },
+        },
+      ],
+      { cancelable: false } // Không cho phép đóng bằng cách tap ngoài
+    );
+  };
+
+  // ✅ TÁCH LOGIC ĐẶT HÀNG RA HÀM RIÊNG
+  const submitOrder = async () => {
     setSubmitting(true);
 
     try {
@@ -239,7 +264,7 @@ const PaymentScreen: React.FC = () => {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           nguoi_dung_id: nguoiDungId,
-          dia_chi_id: address.id,
+          dia_chi_id: address!.id,
           ghi_chu: ghiChu || null,
         }),
       });
@@ -251,7 +276,6 @@ const PaymentScreen: React.FC = () => {
           {
             text: "Xem đơn hàng",
             onPress: () => {
-              // Chuyển đến trang chi tiết đơn hàng nếu có
               router.push({
                 pathname: "/(tabs)/history",
                 params: { orderId: data.data.id, nguoiDungId: nguoiDungId?.toString() },

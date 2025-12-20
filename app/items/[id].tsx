@@ -210,14 +210,12 @@ const ItemDetails = () => {
                 {/* Trạng thái */}
                 <View className="flex flex-row items-center gap-4">
                   <View
-                    className={`w-3 h-3 ml-1 rounded-full ${
-                      product.trang_thai === "còn hàng" ? "bg-green-500" : "bg-red-500"
-                    }`}
+                    className={`w-3 h-3 ml-1 rounded-full ${product.trang_thai === "còn hàng" ? "bg-green-500" : "bg-red-500"
+                      }`}
                   />
                   <Text
-                    className={`text-sm font-medium ${
-                      product.trang_thai === "còn hàng" ? "text-green-600" : "text-red-500"
-                    }`}
+                    className={`text-sm font-medium ${product.trang_thai === "còn hàng" ? "text-green-600" : "text-red-500"
+                      }`}
                   >
                     {product.trang_thai}
                   </Text>
@@ -227,7 +225,7 @@ const ItemDetails = () => {
 
             {/* KIEM TRA XEM CO GIAM GIA KHONG */}
             <View className="flex flex-col items-start justify-center">
-              {formatPrice(product.gia_sau_giam) ? (
+              {formatPrice(product.gia_sau_giam) < formatPrice(product.gia) ? (
                 <>
                   {/* GIÁ SAU GIẢM */}
                   <Text className="text-xl font-bold text-red-400">{formatPrice(product.gia_sau_giam)}</Text>
@@ -240,7 +238,7 @@ const ItemDetails = () => {
                 </>
               ) : (
                 /* CHỈ HIỂN THỊ GIÁ THƯỜNG */
-                <Text className="text-xl font-bold text-gray-800">{formatPrice(product.gia)}</Text>
+                <Text className="text-xl font-bold text-red-400 ">{formatPrice(product.gia)}</Text>
               )}
             </View>
           </View>

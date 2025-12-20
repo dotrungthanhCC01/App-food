@@ -20,8 +20,7 @@ const useCategories = (): UseCategoriesResult => {
         setError(null);
         try {
             const res = await DataService.getCategories();
-            // console.log("Fetched API response:", res);
-            // Lấy mảng categories từ res.data
+
             setCategories(res.data);
         } catch (err) {
             console.error("Error fetching categories:", err);

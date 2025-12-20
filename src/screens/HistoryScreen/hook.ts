@@ -42,7 +42,7 @@ const useOrders = (status: string): UseOrdersResult => {
     }
   };
 
-  // 🔥 CHẠY MỖI LẦN QUAY LẠI MÀN HÌNH
+
   useFocusEffect(
     useCallback(() => {
       fetchOrders();

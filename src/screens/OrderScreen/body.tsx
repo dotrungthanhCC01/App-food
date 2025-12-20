@@ -2,20 +2,13 @@ import UserSession from "@/src/utils/userSession";
 import { useRouter } from "expo-router";
 import React from "react";
 import {
-  ActivityIndicator,
-  Alert,
-  FlatList,
-  Image,
-  Pressable,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
+  ActivityIndicator, Alert, FlatList, Image, Pressable, StyleSheet, Text, TouchableOpacity, View,
 } from "react-native";
 import { useCart } from "../../contexts/CartContext";
 import DataService from "../../services/dataService";
 import useProducts from "./hooks/useProducts";
 import { Product } from "./types";
+import { CartData } from "../CartScreen/types";
 
 interface BodyProps {
   categoryId: number;
@@ -40,12 +33,24 @@ const ProductItem: React.FC<{ product: Product }> = ({ product }) => {
       Alert.alert("Thông báo", "vui lòng đăng nhập để thêm vào giỏ hàng");
     }
     try {
-      await DataService.addToCart(userId, product.id, 1);
+      const cartRes = await DataService.getCart((userId) as number);
+      const cart: CartData | null = cartRes.data;
+      const items = cart?.items || [];
+      const existed = items.some(
+        (item) => item.san_pham_id === product.id
+      );
 
-      // ✅ LUÔN ĐÚNG – dù đang là 3 hay 100
+      if (existed) {
+        Alert.alert(
+          "Thông báo",
+          "Sản phẩm này đã có trong giỏ hàng"
+        );
+        return;
+      }
+      await DataService.addToCart(userId, product.id, 1);
       setCartCount((prev) => prev + 1);
     } catch (err) {
-      // console.error("Lỗi thêm vào giỏ:", err);
+      Alert.alert("Lỗi", "Không thể thêm vào giỏ hàng");
     }
   };
 
@@ -85,12 +90,13 @@ const Body: React.FC<BodyProps> = ({ categoryId }) => {
       keyExtractor={(item) => String(item.id)}
       renderItem={({ item }) => <ProductItem product={item} />}
       numColumns={2}
+      contentContainerStyle={{ paddingBottom: 50 }}
     />
   );
 };
 
 const styles = StyleSheet.create({
-  productItem: { flex: 1, margin: 6, backgroundColor: "#fff", padding: 10 },
+  productItem: { flex: 1, margin: 6, backgroundColor: "#fff", padding: 10, },
   productImage: { height: 160, borderRadius: 8 },
   infoContainer: { marginTop: 8 },
   productName: { fontWeight: "bold" },

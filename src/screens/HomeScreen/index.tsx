@@ -13,7 +13,7 @@ const banners = [
   { id: 1, title: "Best Seller", image: require("../../../assets/images/banner5.png") },
   { id: 2, title: "Cửa hàng", image: require("../../../assets/images/banner7.png") },
   { id: 3, title: "Đặt hàng", image: require("../../../assets/images/banner4.png") },
-  { id: 4, title: "Khuyến mãi", image: require("../../../assets/images/banner6.png") },
+  { id: 4, title: "Tài khoản", image: require("../../../assets/images/banner6.png") },
 ];
 
 const images = [
@@ -89,7 +89,7 @@ const HomeScreen = () => {
       router.push({
         pathname: "/(tabs)/order",
         params: {
-          categoryId: "4",
+          categoryId: "1",
           title: "Best Seller",
         },
       });
@@ -102,13 +102,7 @@ const HomeScreen = () => {
     }
 
     if (id === 4) {
-      router.push({
-        pathname: "/(tabs)/order",
-        params: {
-          categoryId: "5",
-          title: "Khuyến mãi",
-        },
-      });
+      router.push(`/(tabs)/account`);
     }
   };
 
@@ -201,9 +195,8 @@ const HomeScreen = () => {
             {images.map((_, idx) => (
               <View
                 key={idx}
-                className={`h-2 mx-1 rounded-full ${
-                  idx === currentIndex ? "w-6 bg-white" : "w-2 bg-white/60"
-                } transition-all duration-300`}
+                className={`h-2 mx-1 rounded-full ${idx === currentIndex ? "w-6 bg-white" : "w-2 bg-white/60"
+                  } transition-all duration-300`}
               />
             ))}
           </View>
@@ -260,7 +253,7 @@ const HomeScreen = () => {
                   elevation: 8,
                 }}
               >
-                <Image source={item.anh_url} className="w-full h-40 rounded-t-3xl" resizeMode="cover" />
+                <Image source={{ uri: item.anh_url }} className="w-full h-40 rounded-t-3xl" resizeMode="cover" />
                 <View className="p-4">
                   <Text
                     className="font-bold text-gray-800 text-[15px] mb-3"

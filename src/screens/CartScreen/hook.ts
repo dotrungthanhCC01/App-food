@@ -1,11 +1,12 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { CartData } from "../CartScreen/types";
 import DataService from "../../services/dataService";
 import { useCart as useCartContext } from "../../contexts/CartContext";
 import useUserId from "../../utils/useUserId";
 
+
 const useCart = () => {
-    const { userId } = useUserId(); // ✅ LẤY USER ID CHUẨN
+    const { userId } = useUserId();
     const { setCartCount } = useCartContext();
 
     const [cart, setCart] = useState<CartData | null>(null);
@@ -22,13 +23,9 @@ const useCart = () => {
 
         try {
             setLoading(true);
-
             const res = await DataService.getCart(userId);
             const cartData = res.data;
-
             setCart(cartData);
-
-            // ✅ CẬP NHẬT BADGE HEADER
             setCartCount(cartData?.soLuongSanPham || 0);
         } catch (err: any) {
             setError(err);
@@ -37,7 +34,7 @@ const useCart = () => {
         }
     };
 
-    // 🔥 Update số lượng sản phẩm
+
     const updateItemQuantity = async (
         san_pham_id: number,
         newQty: number
@@ -56,7 +53,7 @@ const useCart = () => {
         }
     };
 
-    // 🔥 Xóa sản phẩm khỏi giỏ hàng
+
     const removeItem = async (san_pham_id: number) => {
         if (!userId) return;
 

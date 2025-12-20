@@ -34,14 +34,7 @@ const ProductCard: React.FC<ProductCardProps> = memo(
       >
         {/* Product Image */}
         <View className="relative">
-          <Image source={item.hinh_anh} className="w-full h-40" resizeMode="cover" />
-
-          {/* Stock Status */}
-          {!item.con_hang && (
-            <View className="absolute inset-0 items-center justify-center bg-black/50">
-              <Text className="text-sm font-bold text-white">HẾT HÀNG</Text>
-            </View>
-          )}
+          <Image source={{ uri: item.hinh_anh }} className="w-full h-40" resizeMode="cover" />
 
           {/* Discount Badge */}
           {hasDiscount && item.phan_tram_tiet_kiem && item.phan_tram_tiet_kiem > 0 && (
@@ -99,9 +92,8 @@ const ProductCard: React.FC<ProductCardProps> = memo(
             <TouchableOpacity
               onPress={() => onAddToCart(item)}
               disabled={!item.con_hang}
-              className={`w-8 h-8 rounded-full items-center justify-center ${
-                item.con_hang ? "bg-red-500" : "bg-gray-300"
-              }`}
+              className={`w-8 h-8 rounded-full items-center justify-center ${item.con_hang ? "bg-red-500" : "bg-gray-300"
+                }`}
             >
               <Plus size={16} color="#fff" />
             </TouchableOpacity>

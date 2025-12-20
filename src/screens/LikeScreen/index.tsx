@@ -22,8 +22,7 @@ const LikeScreen = () => {
   const { setCartCount } = useCart();
 
   // Sử dụng custom hook
-  const { favoriteItems, loading, error, fetchFavorites, removeFavorite, addToCart, searchFavorites, updateCart } =
-    useFavorites();
+  const { favoriteItems, loading, error, fetchFavorites, removeFavorite, addToCart, searchFavorites } = useFavorites();
 
   // Animation khi màn hình load
   useEffect(() => {
@@ -121,7 +120,7 @@ const LikeScreen = () => {
             <CategoryFilter
               selectedCategory={selectedCategory}
               setSelectedCategory={setSelectedCategory}
-              categories={["Tất cả", "Gà rán", "Burger", "Combo", "BestSeller", "Khuyến Mại"]}
+              categories={["Tất cả", "BestSeller", "Gà Giòn Vui Vẻ", "Mỳ Ý", "Gà Sốt Cay", "BURGER/Cơm", "Dessert", "Thức Uống"]}
             />
 
             {/* Products Grid */}

@@ -6,6 +6,7 @@ import DataService from "../../services/dataService";
 import useUserId from "../../utils/useUserId";
 import { Order } from "./types";
 
+
 interface Props {
   loading: boolean;
   orders: Order[];
@@ -15,7 +16,7 @@ interface Props {
 
 const Body: React.FC<Props> = ({ loading, orders, selected, refetch }) => {
   const { userId } = useUserId();
-  if (!userId) return;
+  if (!userId) return null;
   const handleCancel = async (id: number) => {
     console.log(">>> Cancel Pressed, orderId =", id); // 👈 LOG 1
     Alert.alert("Xác nhận", "Bạn chắc chắn muốn hủy đơn hàng này?", [
@@ -62,6 +63,7 @@ const Body: React.FC<Props> = ({ loading, orders, selected, refetch }) => {
     <FlatList
       data={orders}
       keyExtractor={(item) => item.id.toString()}
+
       renderItem={({ item }) => (
         <TouchableOpacity
           onPress={() => {

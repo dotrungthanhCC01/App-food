@@ -27,7 +27,6 @@ export interface UseFavoritesReturn {
   fetchFavorites: () => Promise<void>;
   removeFavorite: (san_pham_id: number) => Promise<boolean>;
   addToCart: (san_pham_id: number, so_luong?: number) => Promise<boolean>;
-  updateCart: (san_pham_id: number, so_luong: number) => Promise<boolean>;
   searchFavorites: (query: string, category?: string) => Product[];
 }
 
@@ -119,11 +118,13 @@ export const useFavorites = (): UseFavoritesReturn => {
   // Hàm helper để chuyển đổi danh_muc_id sang tên danh mục
   const getCategoryName = (categoryId: number): string => {
     const categories: Record<number, string> = {
-      1: "Gà rán",
-      2: "Burger",
-      3: "Combo",
-      4: "BestSeller",
-      5: "Khuyến Mại",
+      1: "BestSeller",
+      2: "Gà Giòn Vui Vẻ",
+      3: "Mỳ ý",
+      4: "Gà Sốt Cay",
+      5: "BURGER/Cơm",
+      6: "Dessert",
+      7: "Thức Uống"
     };
     return categories[categoryId] || "Khác";
   };
@@ -198,53 +199,10 @@ export const useFavorites = (): UseFavoritesReturn => {
     }
   };
 
-  // Cập nhật số lượng sản phẩm trong giỏ hàng
-  const updateCart = async (san_pham_id: number, so_luong: number): Promise<boolean> => {
-    try {
-      const user_id = await UserSession.getUserId(); // thay bằng user thật sau
-
-      if (!user_id) {
-        Alert.alert("Lỗi", "Vui lòng đăng nhập");
-        return false;
-      }
-
-      const response = await fetch(`${API_BASE_URL}/cart/update-product/${user_id}`, {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-        body: JSON.stringify({
-          nguoi_dung_id: user_id,
-          san_pham_id,
-          so_luong,
-        }),
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.message || `HTTP ${response.status}`);
-      }
-
-      const data = await response.json();
-
-      if (data.success) {
-        Alert.alert("Thành công", "Đã cập nhật giỏ hàng");
-        return true;
-      } else {
-        throw new Error(data.message || "Không thể cập nhật giỏ hàng");
-      }
-    } catch (err: any) {
-      console.error("Lỗi khi cập nhật giỏ hàng:", err);
-      Alert.alert("Lỗi", err.message || "Không thể cập nhật giỏ hàng");
-      return false;
-    }
-  };
-
   // Thêm vào giỏ hàng
   const addToCart = async (san_pham_id: number, so_luong: number = 1): Promise<boolean> => {
     try {
-      const user_id = await UserSession.getUserId(); // Thay thế bằng ID người dùng thực tế
+      const user_id = await UserSession.getUserId();
 
       if (!user_id) {
         Alert.alert("Lỗi", "Vui lòng đăng nhập");
@@ -309,7 +267,6 @@ export const useFavorites = (): UseFavoritesReturn => {
     fetchFavorites,
     removeFavorite,
     addToCart,
-    updateCart,
     searchFavorites,
   };
 };
